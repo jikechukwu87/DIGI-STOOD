@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Instructor Login</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card">
+  <div class="brand-header">
+    <a href="../index.html" class="brand-logo">Digitalsy <span class="brand-dot"></span></a>
+  </div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <span class="role-badge instructor">💡 Instructor Portal</span>
+  </div>
+  <h1 style="text-align:center;">Instructor Sign In</h1>
+
+  <form id="i-login-form">
+    <div class="field-group">
+      <label class="field-label">Email Address</label>
+      <input type="email" id="i-login-email" placeholder="instructor@digitalsy.com" required>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input type="password" id="i-login-pass" placeholder="Your password" required>
+    </div>
+    <button type="submit" class="btn-main">Secure Sign In 🔒</button>
+    <p style="margin-top:16px;"><a href="forgot.html">Forgot Password?</a></p>
+    <p><small>Instructor accounts are created by the admin.</small></p>
+    <p><a href="../index.html">← Back to Portals</a></p>
+  </form>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  document.getElementById('i-login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('i-login-email').value.trim().toLowerCase();
+    const pass  = document.getElementById('i-login-pass').value;
+
+    const user = lsGet(email);
+    if (!user || user.role !== 'instructor') { showToast('No instructor account found.', 'error');     return; }
+    if (user.pass !== pass)                  { showToast('Incorrect password. Try again.', 'error'); return; }
+
+    saveSession(user);
+    showToast(`Welcome, ${user.fullName}!`, 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 900);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Student Dashboard</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card wide">
+
+  <header class="dash-header">
+    <div class="user-info">
+      <img id="dash-img" src="" alt="Profile" class="avatar">
+      <div>
+        <h1 id="dash-name"></h1>
+        <span id="dash-id" class="id-badge"></span>
+        <br><span class="role-badge student" style="margin-top:6px;">🎓 Student</span>
+      </div>
+    </div>
+    <button onclick="doLogout()" class="btn-logout">Logout</button>
+  </header>
+
+  <div class="dash-grid">
+    <div class="card">
+      <h3>School Details</h3>
+      <p><strong>School:</strong> <span id="dash-school"></span></p>
+      <p><strong>Class:</strong>  <span id="dash-class"></span></p>
+      <p><strong>Term:</strong>   <span id="dash-term"></span></p>
+    </div>
+
+    <div class="card">
+      <h3>Weekly Task Submission</h3>
+      <input type="url" id="task-link" placeholder="Paste your project / task link here" style="margin-bottom:10px;">
+      <button class="btn-main" id="submit-task-btn" style="margin-top:0;">Submit Task ✅</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Attendance Record</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Subject</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Mathematics</td>    <td><span class="status-present">Present</span></td></tr>
+          <tr><td>English Language</td><td><span class="status-absent">Absent</span></td></tr>
+          <tr><td>Basic Science</td>  <td><span class="status-present">Present</span></td></tr>
+          <tr><td>Social Studies</td> <td><span class="status-present">Present</span></td></tr>
+          <tr><td>Civic Education</td><td><span class="status-present">Present</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <nav class="dash-nav">
+    <button onclick="location.href='../shared/forum.html'">💬 Forum</button>
+    <button onclick="location.href='../shared/leaderboard.html'">🏆 Leaderboard</button>
+    <a href="/Digitalsy App/curriculum.html">📚 Curriculum</a>
+  </nav>
+
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  // Guard: only students can access this page
+  const user = requireRole('student', '../student/login.html');
+
+  // Populate header
+  document.getElementById('dash-name').textContent  = `${user.firstName} ${user.lastName}`;
+  document.getElementById('dash-id').textContent    = 'ID: ' + user.id;
+  document.getElementById('dash-school').textContent = user.school;
+  document.getElementById('dash-class').textContent  = user.class;
+  document.getElementById('dash-term').textContent   = user.term;
+  document.getElementById('dash-img').src = user.photo || avatarUrl(user.firstName + ' ' + user.lastName);
+
+  // Pre-fill task link if already submitted
+  if (user.taskLink) document.getElementById('task-link').value = user.taskLink;
+
+  // Task submit
+  document.getElementById('submit-task-btn').addEventListener('click', function() {
+    const link = document.getElementById('task-link').value.trim();
+    if (!link) { showToast('Please paste a task link first.', 'warning'); return; }
+    user.taskLink = link;
+    lsSet(user.email, user);
+    saveSession(user);
+    showToast('Task submitted successfully! ✅', 'success');
+  });
+
+  function doLogout() { logout(); }
+</script>
+</body>
+</html>

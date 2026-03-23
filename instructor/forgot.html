@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Reset Access</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card">
+  <div class="brand-header">
+    <a href="../index.html" class="brand-logo">Digitalsy <span class="brand-dot"></span></a>
+  </div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <span class="role-badge instructor">💡 Instructor Portal</span>
+  </div>
+  <h1 style="text-align:center;">Reset Access</h1>
+  <p style="text-align:center;margin-bottom:24px;">Verify your registered email to recover your account.</p>
+
+  <div class="field-group">
+    <label class="field-label">Your Email Address</label>
+    <input type="email" id="i-reset-email" placeholder="instructor@digitalsy.com">
+  </div>
+  <button onclick="handleReset()" class="btn-main">Verify Identity</button>
+  <button onclick="location.href='login.html'" class="btn-secondary">← Back to Login</button>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  function handleReset() {
+    const email = document.getElementById('i-reset-email').value.trim().toLowerCase();
+    const user  = lsGet(email);
+    if (!user || user.role !== 'instructor') { showToast('No instructor account found.', 'error'); return; }
+    showToast('Identity verified. Check your email for reset instructions.', 'success');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+  }
+</script>
+</body>
+</html>

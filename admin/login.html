@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Admin Login</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card">
+  <div class="admin-badge" id="page-badge">🔐 RESTRICTED — ADMIN ACCESS ONLY</div>
+
+  <div class="brand-header" style="margin-top:12px;">
+    <a href="../index.html" class="brand-logo">Digitalsy <span class="brand-dot"></span></a>
+  </div>
+
+  <!-- No admin yet — prompt setup -->
+  <div id="no-admin-msg" class="hidden" style="
+    background:var(--gold-light);
+    border:2px solid rgba(255,180,0,0.4);
+    border-radius:var(--radius-lg);
+    padding:20px; text-align:center; margin-bottom:20px;
+  ">
+    <div style="font-size:2rem;margin-bottom:8px;">⚙️</div>
+    <h2 style="margin-bottom:8px;font-size:1.1rem;">No Admin Account Yet</h2>
+    <p style="margin-bottom:16px;">
+      You need to create the first admin account before you can log in.
+    </p>
+    <a href="setup.html" class="btn-main" style="display:block;text-decoration:none;margin:0;
+      background:linear-gradient(135deg,#F59E0B,#D97706);
+      box-shadow:0 4px 14px rgba(245,158,11,0.35);">
+      ⚙️ Run First-Time Setup →
+    </a>
+  </div>
+
+  <!-- Login form (shown only if admin exists) -->
+  <div id="login-section">
+    <h1 style="text-align:center;">System Administrator</h1>
+
+    <form id="admin-login-form">
+      <div class="field-group">
+        <label class="field-label">Admin Username</label>
+        <input type="text" id="admin-user" placeholder="Your admin username"
+          required autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input type="password" id="admin-pass" placeholder="••••••••••" required>
+      </div>
+      <button type="submit" class="btn-main btn-admin">Authorize Access 🔓</button>
+    </form>
+
+    <div style="margin-top:20px;text-align:center;">
+      <p style="font-size:0.78rem;color:var(--mid);">
+        Locked out?
+        <a href="setup.html" style="font-size:0.78rem;">Reset admin setup</a>
+      </p>
+    </div>
+  </div>
+
+  <p style="margin-top:16px;"><a href="../index.html">← Back to Portals</a></p>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    if (!adminExists()) {
+      document.getElementById('no-admin-msg').classList.remove('hidden');
+      document.getElementById('login-section').classList.add('hidden');
+      document.getElementById('page-badge').textContent = '⚙️ SETUP REQUIRED';
+    }
+  });
+
+  document.getElementById('admin-login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn  = e.submitter;
+    const username = document.getElementById('admin-user').value.trim();
+    const pass     = document.getElementById('admin-pass').value;
+
+    btn.disabled = true;
+    btn.textContent = 'Verifying…';
+
+    const admin = await verifyAdmin(username, pass);
+
+    if (!admin) {
+      showToast('Access denied: invalid credentials.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Authorize Access 🔓';
+      return;
+    }
+
+    // Store admin session with their details
+    sessionStorage.setItem('dg_admin_user', JSON.stringify(admin));
+    showToast(`Welcome, ${admin.username}!`, 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 900);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Instructor Dashboard</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card wide">
+
+  <header class="dash-header">
+    <div class="user-info">
+      <img id="i-img" src="" alt="Instructor" class="avatar instructor">
+      <div>
+        <h1 id="i-name"></h1>
+        <span class="badge-instructor">✔ Verified Global Instructor</span>
+        <br><span class="role-badge instructor" style="margin-top:6px;">💡 Instructor</span>
+      </div>
+    </div>
+    <button onclick="logout()" class="btn-logout">Logout</button>
+  </header>
+
+  <div class="card">
+    <h3>Management Tools</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <input type="file" id="csv-upload" accept=".csv" style="display:none">
+      <button onclick="document.getElementById('csv-upload').click()" class="btn-main" style="flex:1;margin:0;">⬆ Upload Bulk Scores (CSV)</button>
+      <button onclick="location.href='../shared/forum.html'" class="btn-secondary" style="flex:1;margin:0;">💬 Community Forum</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Student Name</th><th>School</th><th>Project</th><th>Score</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="students-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Grading Modal -->
+<div id="grading-modal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Grade: <span id="grade-student-name"></span></h3>
+    <input  type="number" id="manual-score"  placeholder="Score (0–100)" min="0" max="100">
+    <textarea             id="manual-remark" placeholder="Feedback for the student..."></textarea>
+    <div class="modal-btns">
+      <button onclick="saveGrade()"   class="btn-main">Save Grade ✅</button>
+      <button onclick="closeModal()"  class="btn-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  const instructor = requireRole('instructor', '../instructor/login.html');
+  let gradingEmail = '';
+
+  document.getElementById('i-name').textContent = instructor.fullName;
+  document.getElementById('i-img').src = instructor.photo || avatarUrl(instructor.fullName, '7C3AED');
+
+  function loadStudents() {
+    const tbody = document.getElementById('students-tbody');
+    const students = getAllByRole('student');
+    if (!students.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--mid);padding:20px;">No students registered yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = students.map(s => `
+      <tr>
+        <td>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}</td>
+        <td>${escapeHtml(s.school)}</td>
+        <td>${s.taskLink
+          ? `<a href="${escapeHtml(s.taskLink)}" target="_blank" rel="noopener" class="btn-small">View Project</a>`
+          : '<span style="color:var(--mid);font-size:0.78rem;">No submission</span>'}</td>
+        <td><strong>${s.score || 0}%</strong></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="openModal('${s.email}')" class="btn-small">Grade</button>
+          <button onclick="previewStudent('${s.email}')" class="btn-small" style="background:var(--mid);">Preview</button>
+        </td>
+      </tr>`).join('');
+  }
+  loadStudents();
+
+  function openModal(email) {
+    const s = lsGet(email);
+    if (!s) { showToast('Student not found.', 'error'); return; }
+    gradingEmail = email;
+    document.getElementById('grade-student-name').textContent = `${s.firstName} ${s.lastName}`;
+    document.getElementById('manual-score').value  = s.score || '';
+    document.getElementById('manual-remark').value = s.instructorRemark || '';
+    document.getElementById('grading-modal').classList.remove('hidden');
+  }
+
+  function saveGrade() {
+    const score = parseInt(document.getElementById('manual-score').value, 10);
+    if (isNaN(score) || score < 0 || score > 100) { showToast('Enter a score between 0 and 100.', 'warning'); return; }
+    const s = lsGet(gradingEmail);
+    if (!s) return;
+    s.score = score;
+    s.instructorRemark = document.getElementById('manual-remark').value;
+    lsSet(gradingEmail, s);
+    showToast('Grade saved! ✅', 'success');
+    closeModal();
+    loadStudents();
+  }
+
+  function closeModal() {
+    document.getElementById('grading-modal').classList.add('hidden');
+  }
+
+  function previewStudent(email) {
+    const s = lsGet(email);
+    if (!s) return;
+    // Temporarily set session as student for preview, then restore
+    saveSession(s);
+    window.open('../student/dashboard.html', '_blank');
+    setTimeout(() => saveSession(instructor), 500);
+  }
+
+  // CSV bulk upload
+  document.getElementById('csv-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const rows = ev.target.result.split('\n').slice(1);
+      let updated = 0;
+      rows.forEach(row => {
+        const [email, score] = row.split(',');
+        if (!email || !score) return;
+        const s = lsGet(email.trim().toLowerCase());
+        if (s) { s.score = Math.min(100, Math.max(0, parseInt(score.trim(), 10))); lsSet(email.trim().toLowerCase(), s); updated++; }
+      });
+      showToast(`Updated ${updated} student(s).`, 'success');
+      loadStudents();
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Close modal on backdrop click or Escape
+  document.getElementById('grading-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>

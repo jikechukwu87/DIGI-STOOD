@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Guardian Portal</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card">
+  <div class="brand-header">
+    <a href="../index.html" class="brand-logo">Digitalsy <span class="brand-dot"></span></a>
+  </div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <span class="role-badge guardian">👨‍👩‍👧 Guardian Portal</span>
+  </div>
+  <h1 style="text-align:center;">Access Your Ward's Records</h1>
+  <p style="text-align:center;margin-bottom:24px;">
+    Enter the guardian email you provided when your ward registered.
+  </p>
+
+  <form id="g-login-form">
+    <div class="field-group">
+      <label class="field-label">Guardian Email Address</label>
+      <input type="email" id="g-login-email" placeholder="your.email@example.com" required>
+    </div>
+    <button type="submit" class="btn-main">Access Dashboard 👁</button>
+    <p style="margin-top:14px;"><a href="../index.html">← Back to Portals</a></p>
+  </form>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  document.getElementById('g-login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const inputEmail = document.getElementById('g-login-email').value.trim().toLowerCase();
+    let ward = null;
+
+    for (let i = 0; i < localStorage.length; i++) {
+      const key  = localStorage.key(i);
+      if (key === 'forum_messages') continue;
+      const data = lsGet(key);
+      if (data && data.gEmail && data.gEmail.toLowerCase() === inputEmail) {
+        ward = data; break;
+      }
+    }
+
+    if (!ward) { showToast('No student found linked to this guardian email.', 'error'); return; }
+
+    // Store guardian context: ward data + who is viewing
+    sessionStorage.setItem('dg_guardian_ward', JSON.stringify(ward));
+    showToast(`Found: ${ward.firstName} ${ward.lastName}`, 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 900);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Community Forum</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-card wide">
+
+  <div class="header-flex">
+    <div>
+      <span class="role-badge student" id="user-badge" style="margin-bottom:8px;display:inline-block;">Community</span>
+      <h1>💬 Students' Forum</h1>
+    </div>
+    <button onclick="history.back()" class="btn-back">← Back</button>
+  </div>
+
+  <div id="forum-container">
+    <div id="messages-box">
+      <p style="text-align:center;color:var(--mid);padding:24px 0;">
+        No messages yet. Start the conversation! 💬
+      </p>
+    </div>
+    <form class="forum-form" id="forum-form">
+      <input type="text" id="forum-msg" placeholder="Share something with the community..." required>
+      <button type="submit" class="btn-send">Post</button>
+    </form>
+  </div>
+</div>
+
+<script src="utils.js"></script>
+<script>
+  // Accept student, teacher, or instructor sessions
+  const user = getSession();
+  if (!user) { window.location.href = '../index.html'; }
+
+  const displayName = user.firstName
+    ? `${user.firstName} ${user.lastName || ''}`
+    : (user.fullName || 'User');
+  document.getElementById('user-badge').textContent = `${displayName} · ${user.role}`;
+
+  let messages = (function() {
+    try { return JSON.parse(localStorage.getItem('forum_messages') || '[]'); }
+    catch { return []; }
+  })();
+
+  function renderForum() {
+    const box = document.getElementById('messages-box');
+    if (!messages.length) {
+      box.innerHTML = '<p style="text-align:center;color:var(--mid);padding:24px 0;">No messages yet. Start the conversation! 💬</p>';
+      return;
+    }
+    box.innerHTML = messages.map(m => {
+      const isOwn = m.userId === user.id;
+      return `
+        <div class="message-bubble ${isOwn ? 'own' : ''}">
+          <span class="message-user">${escapeHtml(m.user)} <small style="opacity:.6;font-weight:400;">${m.timestamp}</small></span>
+          <p>${escapeHtml(m.text)}</p>
+          ${isOwn ? `<button onclick="deleteMsg(${m.id})" style="background:none;border:none;cursor:pointer;font-size:1rem;color:rgba(255,255,255,0.65);float:right;margin-top:-18px;padding:0 2px;" title="Delete">×</button>` : ''}
+        </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  document.getElementById('forum-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const input = document.getElementById('forum-msg');
+    const text  = input.value.trim();
+    if (!text) return;
+
+    messages.push({
+      id:        Date.now(),
+      userId:    user.id,
+      user:      displayName,
+      text,
+      timestamp: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
+    });
+    localStorage.setItem('forum_messages', JSON.stringify(messages));
+    renderForum();
+    input.value = '';
+  });
+
+  function deleteMsg(id) {
+    if (!confirm('Delete this message?')) return;
+    messages = messages.filter(m => m.id !== id);
+    localStorage.setItem('forum_messages', JSON.stringify(messages));
+    renderForum();
+  }
+
+  renderForum();
+</script>
+</body>
+</html>

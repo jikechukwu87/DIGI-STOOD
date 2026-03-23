@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Guardian Dashboard</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card wide">
+
+  <header class="dash-header">
+    <div>
+      <span class="role-badge guardian">👨‍👩‍👧 Guardian View</span>
+      <h1 style="margin-top:8px;margin-bottom:4px;">Guardian Overview</h1>
+      <p>Welcome, <strong id="g-guardian-name"></strong></p>
+    </div>
+    <button onclick="doLogout()" class="btn-logout">Exit Portal</button>
+  </header>
+
+  <div class="guardian-info-card">
+    <h3>Viewing records for: <span id="ward-name" style="color:var(--primary);"></span></h3>
+    <p id="ward-school" style="margin-top:6px;text-align:left;"></p>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <h3>Academic Status</h3>
+      <p><strong>Class:</strong>      <span id="ward-class"></span></p>
+      <p><strong>Term:</strong>       <span id="ward-term"></span></p>
+      <p><strong>Current Score:</strong> <span id="ward-score"></span></p>
+      <p><strong>Attendance:</strong> <span class="status-present">94%</span></p>
+      <p><strong>Grade:</strong> B+</p>
+      <p id="ward-remark"></p>
+    </div>
+
+    <div class="card">
+      <h3>School Fees</h3>
+      <p><strong>Status:</strong>
+        <span style="color:var(--success);font-weight:800;">PAID ✅</span>
+      </p>
+      <p><strong>Next Invoice:</strong> Term 3</p>
+      <p><strong>School:</strong> <span id="ward-school-2"></span></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Task Submissions</h3>
+    <p id="task-status"></p>
+  </div>
+
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  const ward = (function() {
+    try { return JSON.parse(sessionStorage.getItem('dg_guardian_ward')); }
+    catch { return null; }
+  })();
+
+  if (!ward) { window.location.href = 'login.html'; }
+
+  document.getElementById('g-guardian-name').textContent = ward.gName || 'Guardian';
+  document.getElementById('ward-name').textContent       = `${ward.firstName} ${ward.lastName}`;
+  document.getElementById('ward-school').textContent     = '🏫 ' + ward.school;
+  document.getElementById('ward-school-2').textContent   = ward.school;
+  document.getElementById('ward-class').textContent      = ward.class;
+  document.getElementById('ward-term').textContent       = ward.term;
+  document.getElementById('ward-score').textContent      = (ward.score || 0) + '%';
+
+  const remarkEl = document.getElementById('ward-remark');
+  if (ward.instructorRemark) {
+    remarkEl.innerHTML = `<strong>Instructor's Note:</strong> ${escapeHtml(ward.instructorRemark)}`;
+  } else {
+    remarkEl.textContent = '';
+  }
+
+  const taskEl = document.getElementById('task-status');
+  taskEl.innerHTML = ward.taskLink
+    ? `Latest submission: <a href="${escapeHtml(ward.taskLink)}" target="_blank" rel="noopener">View Project 🔗</a>`
+    : 'No task submitted yet.';
+
+  function doLogout() {
+    sessionStorage.removeItem('dg_guardian_ward');
+    window.location.href = 'login.html';
+  }
+</script>
+</body>
+</html>

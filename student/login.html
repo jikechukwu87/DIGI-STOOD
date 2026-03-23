@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Student Login</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card">
+  <div class="brand-header">
+    <a href="../index.html" class="brand-logo">Digitalsy <span class="brand-dot"></span></a>
+  </div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <span class="role-badge student">🎓 Student Portal</span>
+  </div>
+  <h1 style="text-align:center;">Welcome Back!</h1>
+
+  <form id="login-form">
+    <div class="field-group">
+      <label class="field-label">Email Address</label>
+      <input type="email" id="login-email" placeholder="you@email.com" required>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input type="password" id="login-pass" placeholder="Your password" required>
+    </div>
+    <button type="submit" class="btn-main">Sign In 🚀</button>
+
+    <div class="divider">or continue with</div>
+    <div class="social-login">
+      <button type="button" class="btn-google">Google</button>
+      <button type="button" class="btn-fb">Facebook</button>
+    </div>
+
+    <p style="margin-top:16px;"><a href="#">Forgot Password?</a></p>
+
+    <div style="
+      margin-top:20px;
+      background:var(--accent-light);
+      border:2px solid rgba(0,201,167,0.3);
+      border-radius:var(--radius-lg);
+      padding:16px 18px;
+      text-align:center;
+    ">
+      <p style="margin:0 0 10px;color:var(--dark);font-weight:700;font-size:0.95rem;">
+        👋 First time here?
+      </p>
+      <a href="register.html" style="
+        display:block;
+        background:linear-gradient(135deg,var(--accent),#00a88c);
+        color:white;
+        padding:12px;
+        border-radius:var(--radius-md);
+        font-weight:800;
+        font-size:0.95rem;
+        text-decoration:none;
+        box-shadow:0 4px 14px rgba(0,201,167,0.3);
+        transition:all 0.25s;
+      ">✏️ Create a Student Account</a>
+    </div>
+
+    <p style="margin-top:14px;"><a href="../index.html">← Back to Portals</a></p>
+  </form>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  document.getElementById('login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const pass  = document.getElementById('login-pass').value;
+
+    const user = lsGet(email);
+    if (!user)              { showToast('No account found with that email.', 'error');   return; }
+    if (user.pass !== pass) { showToast('Incorrect password. Try again.', 'error');      return; }
+    if (user.role !== 'student') { showToast('Please use the correct portal.', 'warning'); return; }
+
+    saveSession(user);
+    showToast(`Welcome back, ${user.firstName}! 🎉`, 'success');
+    setTimeout(() => window.location.href = 'dashboard.html', 900);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Leaderboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-card wide">
+
+  <div class="header-flex">
+    <h1>🏆 Academic Leaderboard</h1>
+    <button onclick="history.back()" class="btn-back">← Back</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="leaderboard-table">
+      <thead>
+        <tr><th>Rank</th><th>Student Name</th><th>School</th><th>Score</th></tr>
+      </thead>
+      <tbody id="leaderboard-body">
+        <tr><td colspan="4" style="text-align:center;color:var(--mid);padding:24px;">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="utils.js"></script>
+<script>
+  const user = getSession();
+  if (!user) { window.location.href = '../index.html'; }
+
+  const students = getAllByRole('student').sort((a, b) => (b.score || 0) - (a.score || 0));
+  const tbody    = document.getElementById('leaderboard-body');
+  const medals   = ['🥇','🥈','🥉'];
+
+  if (!students.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--mid);padding:24px;">No students on the board yet. Complete tasks to earn points! 🏆</td></tr>';
+  } else {
+    tbody.innerHTML = students.map((s, i) => {
+      const rankClass = i < 3 ? `rank-${i+1}` : '';
+      const medal     = medals[i] || (i + 1);
+      const isMe      = s.id === user.id ? 'style="outline:2px solid var(--primary);outline-offset:-2px;"' : '';
+      return `
+        <tr class="${rankClass}" ${isMe}>
+          <td><span class="rank-badge">${medal}</span></td>
+          <td>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)} ${s.id === user.id ? '<small style="color:var(--primary);font-weight:800;">(You)</small>' : ''}</td>
+          <td>${escapeHtml(s.school)}</td>
+          <td><strong>${s.score || 0}%</strong></td>
+        </tr>`;
+    }).join('');
+  }
+</script>
+</body>
+</html>

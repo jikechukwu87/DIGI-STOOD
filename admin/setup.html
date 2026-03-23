@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — First Time Setup</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <style>
+    .setup-steps {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .step {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; color: var(--mid);
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--border); color: var(--mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .step.active .step-num  { background: var(--primary); color: white; }
+    .step.done .step-num    { background: var(--success);  color: white; }
+    .step.active            { color: var(--primary); }
+    .step-divider           { width: 24px; height: 2px; background: var(--border); align-self: center; }
+
+    .strength-bar { height: 6px; border-radius: 999px; background: var(--border); margin-top: 8px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 999px; width: 0%; transition: width 0.3s, background 0.3s; }
+    .strength-label { font-size: 0.75rem; font-weight: 700; margin-top: 4px; }
+
+    .check-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: var(--mid); margin: 4px 0;
+      transition: color 0.2s;
+    }
+    .check-item.ok { color: var(--success); }
+    .check-icon { font-size: 0.9rem; width: 16px; }
+
+    .already-setup {
+      background: var(--gold-light);
+      border: 2px solid rgba(255,180,0,0.4);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="page-card" id="main-card">
+
+  <div class="admin-badge">⚙️ FIRST TIME SETUP</div>
+
+  <div class="brand-header" style="margin-top:12px;">
+    <div class="brand-logo">Digitalsy <span class="brand-dot"></span></div>
+    <p>Create your first administrator account</p>
+  </div>
+
+  <!-- Step indicators -->
+  <div class="setup-steps">
+    <div class="step active" id="step1-indicator">
+      <span class="step-num">1</span>
+      <span>Account</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step" id="step2-indicator">
+      <span class="step-num">2</span>
+      <span>Security</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step" id="step3-indicator">
+      <span class="step-num">3</span>
+      <span>Confirm</span>
+    </div>
+  </div>
+
+  <!-- Step 1: Basic details -->
+  <div id="step1">
+    <h1 style="text-align:center;font-size:1.4rem;">Create Admin Account</h1>
+    <p style="text-align:center;margin-bottom:24px;">
+      This account will have full control over the Digitalsy platform.
+      Keep these credentials safe.
+    </p>
+
+    <div class="field-group">
+      <label class="field-label">Full Name</label>
+      <input type="text" id="setup-fullname" placeholder="e.g. Chukwuemeka Obi" required>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Admin Username</label>
+      <input type="text" id="setup-username" placeholder="e.g. admin_emeka" required autocomplete="off"
+        oninput="validateUsername(this)">
+      <small id="username-hint" style="font-size:0.75rem;color:var(--mid);margin-top:3px;display:block;">
+        Letters, numbers, underscores only. Min 4 characters.
+      </small>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Email Address</label>
+      <input type="email" id="setup-email" placeholder="admin@yourschool.com" required>
+    </div>
+
+    <button onclick="goToStep2()" class="btn-main" style="margin-top:8px;">
+      Continue → Set Password
+    </button>
+  </div>
+
+  <!-- Step 2: Password -->
+  <div id="step2" class="hidden">
+    <h1 style="text-align:center;font-size:1.4rem;">Set a Strong Password</h1>
+    <p style="text-align:center;margin-bottom:24px;">
+      Your password protects access to all student, teacher and school data.
+    </p>
+
+    <div class="field-group">
+      <label class="field-label">Password</label>
+      <input type="password" id="setup-pass" placeholder="Create a strong password"
+        oninput="checkStrength(this.value)" required>
+      <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+      <div class="strength-label" id="strength-label" style="color:var(--mid);">Enter a password</div>
+    </div>
+
+    <div style="background:var(--light);border-radius:var(--radius-md);padding:12px 16px;margin:12px 0;">
+      <div class="check-item" id="chk-len">  <span class="check-icon">○</span> At least 8 characters</div>
+      <div class="check-item" id="chk-upper"><span class="check-icon">○</span> One uppercase letter (A–Z)</div>
+      <div class="check-item" id="chk-num">  <span class="check-icon">○</span> One number (0–9)</div>
+      <div class="check-item" id="chk-sym">  <span class="check-icon">○</span> One symbol (!@#$...)</div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Confirm Password</label>
+      <input type="password" id="setup-pass-confirm" placeholder="Repeat your password"
+        oninput="checkMatch()" required>
+      <small id="match-hint" style="font-size:0.75rem;margin-top:3px;display:block;"></small>
+    </div>
+
+    <button onclick="goToStep3()" class="btn-main" id="step2-btn" style="margin-top:8px;">
+      Continue → Review
+    </button>
+    <button onclick="goToStep(1)" class="btn-secondary">← Back</button>
+  </div>
+
+  <!-- Step 3: Confirm -->
+  <div id="step3" class="hidden">
+    <h1 style="text-align:center;font-size:1.4rem;">Confirm &amp; Create</h1>
+    <p style="text-align:center;margin-bottom:24px;">
+      Review your details before creating the admin account.
+    </p>
+
+    <div class="card" style="margin-bottom:16px;">
+      <p><strong>Full Name:</strong>  <span id="review-name"></span></p>
+      <p><strong>Username:</strong>   <span id="review-username"></span></p>
+      <p><strong>Email:</strong>      <span id="review-email"></span></p>
+      <p><strong>Password:</strong>   <span style="letter-spacing:0.2em;">••••••••</span></p>
+    </div>
+
+    <div style="
+      background:rgba(239,68,68,0.06);
+      border:2px solid rgba(239,68,68,0.2);
+      border-radius:var(--radius-md);
+      padding:14px 16px;
+      margin-bottom:18px;
+    ">
+      <p style="color:var(--danger);font-weight:700;text-align:left;margin:0;font-size:0.85rem;">
+        ⚠️ Write these credentials down and store them safely.
+        If you lose the password, you will need to reset the app's localStorage to regain access.
+      </p>
+    </div>
+
+    <button onclick="createFirstAdmin()" class="btn-main btn-admin" id="create-btn">
+      🔐 Create Admin Account
+    </button>
+    <button onclick="goToStep(2)" class="btn-secondary">← Back</button>
+  </div>
+
+  <!-- Already setup -->
+  <div id="already-setup" class="hidden">
+    <div class="already-setup">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🔒</div>
+      <h2 style="margin-bottom:8px;">Setup Already Complete</h2>
+      <p style="margin-bottom:20px;">
+        An admin account already exists. This setup page is locked.
+        Please use the admin login page.
+      </p>
+      <a href="login.html" class="btn-main" style="display:block;text-decoration:none;margin-top:0;">
+        Go to Admin Login →
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  // ── On load: block page if admin already exists ──────
+  window.addEventListener('DOMContentLoaded', function() {
+    if (adminExists()) {
+      ['step1','step2','step3'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('already-setup').classList.remove('hidden');
+      document.querySelector('.setup-steps').style.display = 'none';
+      document.querySelector('.admin-badge').textContent = '🔒 SETUP LOCKED';
+      document.querySelector('.brand-header p').textContent = 'Admin account already configured';
+    }
+  });
+
+  // ── Step navigation ──────────────────────────────────
+  function goToStep(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById('step'+i).classList.add('hidden');
+      const ind = document.getElementById('step'+i+'-indicator');
+      ind.classList.remove('active','done');
+      if (i < n) ind.classList.add('done');
+    });
+    document.getElementById('step'+n).classList.remove('hidden');
+    document.getElementById('step'+n+'-indicator').classList.add('active');
+  }
+
+  function goToStep2() {
+    const name = document.getElementById('setup-fullname').value.trim();
+    const user = document.getElementById('setup-username').value.trim();
+    const email = document.getElementById('setup-email').value.trim();
+    if (!name || !user || !email) { showToast('Please fill in all fields.', 'warning'); return; }
+    if (!/^[a-zA-Z0-9_]{4,}$/.test(user)) { showToast('Username: letters, numbers, underscores, min 4 chars.', 'warning'); return; }
+    if (!/\S+@\S+\.\S+/.test(email))       { showToast('Please enter a valid email address.', 'warning'); return; }
+    goToStep(2);
+  }
+
+  function goToStep3() {
+    const pass    = document.getElementById('setup-pass').value;
+    const confirm = document.getElementById('setup-pass-confirm').value;
+    const checks  = getChecks(pass);
+    if (!checks.len || !checks.upper || !checks.num) {
+      showToast('Password does not meet the requirements.', 'warning'); return;
+    }
+    if (pass !== confirm) { showToast('Passwords do not match.', 'error'); return; }
+
+    document.getElementById('review-name').textContent     = document.getElementById('setup-fullname').value.trim();
+    document.getElementById('review-username').textContent = document.getElementById('setup-username').value.trim();
+    document.getElementById('review-email').textContent    = document.getElementById('setup-email').value.trim();
+    goToStep(3);
+  }
+
+  // ── Create the first admin ───────────────────────────
+  async function createFirstAdmin() {
+    const btn = document.getElementById('create-btn');
+    btn.disabled = true;
+    btn.textContent = 'Creating…';
+
+    const username = document.getElementById('setup-username').value.trim();
+    const pass     = document.getElementById('setup-pass').value;
+    const fullName = document.getElementById('setup-fullname').value.trim();
+    const email    = document.getElementById('setup-email').value.trim();
+
+    const ok = await createAdmin(username, pass, 'setup');
+    if (!ok) {
+      showToast('Username already taken. Go back and choose another.', 'error');
+      btn.disabled = false; btn.textContent = '🔐 Create Admin Account';
+      return;
+    }
+
+    // Also store fullname + email alongside the admin record
+    const admins = getAdmins();
+    const idx = admins.findIndex(a => a.username === username);
+    if (idx !== -1) { admins[idx].fullName = fullName; admins[idx].email = email; }
+    lsSet('dg_admins', admins);
+
+    showToast('Admin account created! Redirecting to login…', 'success');
+    setTimeout(() => window.location.href = 'login.html', 1600);
+  }
+
+  // ── Password strength ────────────────────────────────
+  function getChecks(p) {
+    return {
+      len:   p.length >= 8,
+      upper: /[A-Z]/.test(p),
+      num:   /[0-9]/.test(p),
+      sym:   /[^a-zA-Z0-9]/.test(p)
+    };
+  }
+
+  function checkStrength(p) {
+    const c = getChecks(p);
+    updateCheck('chk-len',   c.len);
+    updateCheck('chk-upper', c.upper);
+    updateCheck('chk-num',   c.num);
+    updateCheck('chk-sym',   c.sym);
+
+    const score = [c.len, c.upper, c.num, c.sym].filter(Boolean).length;
+    const fill  = document.getElementById('strength-fill');
+    const label = document.getElementById('strength-label');
+    const map   = [
+      { w:'0%',   bg:'transparent', txt:'Enter a password',  col:'var(--mid)' },
+      { w:'25%',  bg:'#EF4444',     txt:'Weak',              col:'#EF4444'    },
+      { w:'50%',  bg:'#F59E0B',     txt:'Fair',              col:'#F59E0B'    },
+      { w:'75%',  bg:'#3B82F6',     txt:'Good',              col:'#3B82F6'    },
+      { w:'100%', bg:'#22C55E',     txt:'Strong ✓',          col:'#22C55E'    },
+    ];
+    const m = map[score];
+    fill.style.width      = m.w;
+    fill.style.background = m.bg;
+    label.textContent     = m.txt;
+    label.style.color     = m.col;
+  }
+
+  function updateCheck(id, ok) {
+    const el   = document.getElementById(id);
+    const icon = el.querySelector('.check-icon');
+    el.classList.toggle('ok', ok);
+    icon.textContent = ok ? '✓' : '○';
+  }
+
+  function checkMatch() {
+    const p1   = document.getElementById('setup-pass').value;
+    const p2   = document.getElementById('setup-pass-confirm').value;
+    const hint = document.getElementById('match-hint');
+    if (!p2) { hint.textContent = ''; return; }
+    if (p1 === p2) { hint.textContent = '✓ Passwords match'; hint.style.color = 'var(--success)'; }
+    else           { hint.textContent = '✗ Passwords do not match'; hint.style.color = 'var(--danger)'; }
+  }
+
+  function validateUsername(input) {
+    const hint = document.getElementById('username-hint');
+    const ok   = /^[a-zA-Z0-9_]{4,}$/.test(input.value);
+    hint.style.color = ok ? 'var(--success)' : 'var(--mid)';
+    hint.textContent = ok ? '✓ Username looks good' : 'Letters, numbers, underscores only. Min 4 characters.';
+  }
+</script>
+</body>
+</html>

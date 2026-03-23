@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Teacher Dashboard</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card wide">
+
+  <header class="dash-header">
+    <div class="user-info">
+      <img id="t-img" src="" alt="Teacher" class="avatar teacher">
+      <div>
+        <h1 id="t-name"></h1>
+        <span id="t-id" class="id-badge"></span>
+        <br><span class="role-badge teacher" style="margin-top:6px;">👩‍🏫 Teacher</span>
+      </div>
+    </div>
+    <button onclick="logout()" class="btn-logout">Logout</button>
+  </header>
+
+  <div class="dash-grid">
+    <div class="card">
+      <h3>My Profile</h3>
+      <p><strong>School:</strong>  <span id="t-school"></span></p>
+      <p><strong>Subject:</strong> <span id="t-subject"></span></p>
+      <p><strong>Address:</strong> <span id="t-addr"></span></p>
+    </div>
+
+    <div class="card">
+      <h3>Your Students</h3>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+        <button onclick="downloadCSV()" class="btn-small">⬇ Export CSV</button>
+      </div>
+      <div class="table-wrapper">
+        <table id="student-table">
+          <thead>
+            <tr>
+              <th>Name</th><th>ID</th><th>Score</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="student-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;">
+    <button onclick="location.href='../shared/forum.html'" class="btn-secondary" style="flex:1;margin:0;">💬 Forum</button>
+    <button onclick="location.href='../shared/leaderboard.html'" class="btn-secondary" style="flex:1;margin:0;">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  const teacher = requireRole('teacher', '../teacher/login.html');
+
+  document.getElementById('t-name').textContent    = `${teacher.firstName} ${teacher.lastName}`;
+  document.getElementById('t-id').textContent      = teacher.id;
+  document.getElementById('t-school').textContent  = teacher.school;
+  document.getElementById('t-subject').textContent = teacher.subject;
+  document.getElementById('t-addr').textContent    = teacher.address;
+  document.getElementById('t-img').src = teacher.photo || avatarUrl(teacher.firstName + ' ' + teacher.lastName, '00C9A7');
+
+  function loadStudents() {
+    const tbody = document.getElementById('student-tbody');
+    const students = getAllByRole('student').filter(s => s.school === teacher.school);
+    if (!students.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--mid);padding:20px;">No students from your school yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = students.map(s => `
+      <tr>
+        <td>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}</td>
+        <td><span class="id-badge">${s.id}</span></td>
+        <td><strong>${s.score || 0}%</strong></td>
+        <td><span class="status-present">Active</span></td>
+        <td><button class="btn-remove" onclick="removeStudent('${s.email}')">Remove</button></td>
+      </tr>`).join('');
+  }
+  loadStudents();
+
+  function removeStudent(email) {
+    if (!confirm('Remove this student from the system?')) return;
+    localStorage.removeItem(email);
+    showToast('Student removed.', 'info');
+    loadStudents();
+  }
+
+  function downloadCSV() {
+    const students = getAllByRole('student').filter(s => s.school === teacher.school);
+    const rows = students.map(s => `${s.firstName} ${s.lastName},${s.id},${s.score || 0}%,Active`);
+    const csv  = 'Name,ID,Score,Status\n' + rows.join('\n');
+    const a = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })),
+      download: 'students_report.csv'
+    });
+    a.click();
+  }
+</script>
+</body>
+</html>

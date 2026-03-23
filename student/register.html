@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Student Registration</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<div class="page-card">
+  <div class="brand-header">
+    <a href="../index.html" class="brand-logo">Digitalsy <span class="brand-dot"></span></a>
+  </div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <span class="role-badge student">✏️ New Student Registration</span>
+  </div>
+  <h1 style="text-align:center;">Create Your Account</h1>
+  <p style="text-align:center;margin-bottom:24px;">
+    Join thousands of students learning on Digitalsy. It only takes 2 minutes!
+  </p>
+
+  <form id="reg-form">
+    <h3>Personal Details</h3>
+    <div class="form-grid">
+      <input type="text"     id="fname"       placeholder="First Name"        required>
+      <input type="text"     id="sname"       placeholder="Last Name"         required>
+      <input type="email"    id="reg-email"   placeholder="Email Address"     required>
+      <input type="password" id="reg-pass"    placeholder="Create Password"   required>
+      <input type="text"     id="school-name" placeholder="School Name"       required>
+      <input type="text"     id="school-addr" placeholder="School Address"    required>
+      <input type="tel"      id="phone"       placeholder="Phone Number"      required>
+      <input type="text"     id="class"       placeholder="Class (e.g. JSS3)" required>
+      <select id="term" required>
+        <option value="">Select Term</option>
+        <option>First Term</option>
+        <option>Second Term</option>
+        <option>Third Term</option>
+      </select>
+      <select id="sex" required>
+        <option value="">Select Sex</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+    </div>
+
+    <h3>Guardian Information</h3>
+    <div class="form-grid">
+      <input type="text"  id="g-name"  placeholder="Guardian's Full Name" required>
+      <input type="tel"   id="g-phone" placeholder="Guardian's Phone"     required>
+      <input type="email" id="g-email" placeholder="Guardian's Email"     required>
+    </div>
+
+    <div class="file-input">
+      <label>📷 Upload Passport Photo</label>
+      <input type="file" id="passport" accept="image/*" required>
+    </div>
+
+    <button type="submit" class="btn-main">Register Now ✅</button>
+
+    <div style="
+      margin-top:18px;
+      background:var(--primary-light);
+      border:2px solid rgba(91,106,240,0.2);
+      border-radius:var(--radius-lg);
+      padding:14px 18px;
+      text-align:center;
+    ">
+      <p style="margin:0 0 8px;color:var(--dark);font-weight:700;font-size:0.88rem;">
+        Already have an account?
+      </p>
+      <a href="login.html" style="
+        display:block;
+        background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+        color:white; padding:11px;
+        border-radius:var(--radius-md);
+        font-weight:800; font-size:0.9rem;
+        text-decoration:none;
+        box-shadow:0 4px 14px rgba(91,106,240,0.25);
+      ">🚀 Sign In Instead</a>
+    </div>
+    <p style="margin-top:12px;"><a href="../index.html">← Back to Portals</a></p>
+  </form>
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  let photob64 = '';
+  document.getElementById('passport').addEventListener('change', function(e) {
+    readFileAsBase64(e.target, b => photob64 = b);
+  });
+
+  document.getElementById('reg-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('reg-email').value.trim().toLowerCase();
+    if (lsGet(email)) { showToast('An account with this email already exists.', 'warning'); return; }
+
+    const data = {
+      role:      'student',
+      firstName: document.getElementById('fname').value.trim(),
+      lastName:  document.getElementById('sname').value.trim(),
+      email,
+      pass:      document.getElementById('reg-pass').value,
+      school:    document.getElementById('school-name').value.trim(),
+      schoolAddr:document.getElementById('school-addr').value.trim(),
+      phone:     document.getElementById('phone').value.trim(),
+      class:     document.getElementById('class').value.trim(),
+      term:      document.getElementById('term').value,
+      sex:       document.getElementById('sex').value,
+      gName:     document.getElementById('g-name').value.trim(),
+      gPhone:    document.getElementById('g-phone').value.trim(),
+      gEmail:    document.getElementById('g-email').value.trim().toLowerCase(),
+      photo:     photob64,
+      score:     0,
+      taskLink:  '',
+      id:        'STU-' + Math.random().toString(36).substr(2,6).toUpperCase()
+    };
+
+    lsSet(email, data);
+    showToast('Registration successful! Please log in.', 'success');
+    setTimeout(() => window.location.href = 'login.html', 1200);
+  });
+</script>
+</body>
+</html>

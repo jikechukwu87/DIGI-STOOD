@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitalsy — Admin Dashboard</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <style>
+    .tab-btn {
+      padding:10px 14px; background:none; border:none; cursor:pointer;
+      font-family:var(--font-body); font-weight:700; font-size:0.8rem;
+      color:var(--mid); border-bottom:3px solid transparent; margin-bottom:-2px;
+      transition:all var(--dur); white-space:nowrap; flex-shrink:0;
+    }
+    .tab-btn.active, .tab-btn:hover { color:var(--primary); border-bottom-color:var(--primary); }
+    .tab-panel.hidden { display:none; }
+    .tabs-wrapper { display:flex; overflow-x:auto; border-bottom:2px solid var(--border); margin:24px 0 0; gap:0; -webkit-overflow-scrolling:touch; }
+    .tabs-wrapper::-webkit-scrollbar { display:none; }
+
+    /* Admin list card */
+    .admin-card {
+      display:flex; align-items:center; justify-content:space-between;
+      background:var(--light); border:1px solid var(--border);
+      border-radius:var(--radius-md); padding:14px 16px; margin-bottom:10px;
+      animation: fadeUp 0.3s var(--ease-out) both;
+      gap:12px;
+    }
+    .admin-card-info { flex:1; min-width:0; }
+    .admin-card-name { font-weight:800; font-size:0.95rem; color:var(--dark); }
+    .admin-card-meta { font-size:0.75rem; color:var(--mid); margin-top:2px; }
+    .admin-you-badge { background:var(--primary-light); color:var(--primary); font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:var(--radius-full); margin-left:6px; }
+
+    /* Strength bar for new admin form */
+    .strength-bar { height:5px; border-radius:999px; background:var(--border); margin-top:6px; overflow:hidden; }
+    .strength-fill { height:100%; border-radius:999px; width:0%; transition:width 0.3s, background 0.3s; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+<div class="page-card wide">
+
+  <div class="admin-badge">🛡 SYSTEM ADMINISTRATION PANEL</div>
+
+  <header class="dash-header" style="margin-top:16px;">
+    <div>
+      <h1 style="margin:0;">Admin Dashboard</h1>
+      <p>Logged in as: <strong id="logged-in-as"></strong></p>
+    </div>
+    <button onclick="doLogout()" class="btn-logout">Logout</button>
+  </header>
+
+  <!-- Stats -->
+  <div class="admin-stats">
+    <div class="stat-card"><h2 id="count-students">0</h2><p>Students</p></div>
+    <div class="stat-card"><h2 id="count-teachers">0</h2><p>Teachers</p></div>
+    <div class="stat-card"><h2 id="count-instructors">0</h2><p>Instructors</p></div>
+    <div class="stat-card"><h2 id="count-admins">0</h2><p>Admins</p></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-wrapper">
+    <button class="tab-btn active" onclick="showTab('tab-overview')"    id="btn-overview">📊 Overview</button>
+    <button class="tab-btn"        onclick="showTab('tab-admins')"      id="btn-admins">🔐 Admins</button>
+    <button class="tab-btn"        onclick="showTab('tab-teacher')"     id="btn-teacher">👩‍🏫 Teachers</button>
+    <button class="tab-btn"        onclick="showTab('tab-instructor')"  id="btn-instructor">💡 Instructors</button>
+  </div>
+
+  <!-- ══ Tab: Overview ══ -->
+  <div id="tab-overview" class="tab-panel">
+    <div class="card" style="margin-top:20px;">
+      <h3>All Registered Users</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Role</th><th>Email</th><th>ID</th><th>Action</th></tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Tab: Admins ══ -->
+  <div id="tab-admins" class="tab-panel hidden">
+    <div class="card" style="margin-top:20px;">
+      <h3>Admin Accounts</h3>
+      <div id="admins-list"></div>
+    </div>
+
+    <div class="card" style="margin-top:0;">
+      <h3>Add New Admin</h3>
+      <form id="new-admin-form">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Full Name</label>
+            <input type="text" id="na-fullname" placeholder="Full Name" required>
+          </div>
+          <div>
+            <label class="field-label">Username</label>
+            <input type="text" id="na-username" placeholder="e.g. admin_jane" required
+              oninput="validateNewUsername(this)">
+          </div>
+          <div>
+            <label class="field-label">Email</label>
+            <input type="email" id="na-email" placeholder="admin@school.com" required>
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <input type="password" id="na-pass" placeholder="Strong password"
+              oninput="updateStrip(this.value)" required>
+            <div class="strength-bar"><div class="strength-fill" id="na-strength-fill"></div></div>
+          </div>
+          <div>
+            <label class="field-label">Confirm Password</label>
+            <input type="password" id="na-pass-confirm" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-main">➕ Create Admin Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══ Tab: Register Teacher ══ -->
+  <div id="tab-teacher" class="tab-panel hidden">
+    <div class="card" style="margin-top:20px;">
+      <h3>Register New Teacher</h3>
+      <form id="t-reg-form">
+        <div class="form-grid">
+          <input type="text"     id="t-fname"   placeholder="First Name"          required>
+          <input type="text"     id="t-sname"   placeholder="Last Name"           required>
+          <input type="email"    id="t-email"   placeholder="Teacher Email"       required>
+          <input type="password" id="t-pass"    placeholder="Temporary Password"  required>
+          <input type="text"     id="t-school"  placeholder="School Name"         required>
+          <input type="text"     id="t-subject" placeholder="Subject Taught"      required>
+          <input type="text"     id="t-address" placeholder="School Address"      required>
+        </div>
+        <div class="file-input">
+          <label>📷 Upload Teacher Photo</label>
+          <input type="file" id="t-passport" accept="image/*">
+        </div>
+        <button type="submit" class="btn-main">Register Teacher ✅</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══ Tab: Create Instructor ══ -->
+  <div id="tab-instructor" class="tab-panel hidden">
+    <div class="card" style="margin-top:20px;">
+      <h3>Create Instructor Account</h3>
+      <form id="i-reg-form">
+        <div class="form-grid">
+          <input type="text"     id="i-fullname"  placeholder="Full Name"                        required>
+          <input type="email"    id="i-email"     placeholder="Instructor Email"                 required>
+          <input type="password" id="i-pass"      placeholder="Assign Login Password"            required>
+          <input type="tel"      id="i-phone"     placeholder="Phone Number"                     required>
+          <input type="text"     id="i-spec"      placeholder="Specialization (e.g. Fullstack)"  required>
+          <input type="url"      id="i-linkedin"  placeholder="LinkedIn Profile URL">
+        </div>
+        <div class="file-input">
+          <label>📷 Professional Avatar</label>
+          <input type="file" id="i-avatar" accept="image/*" required>
+        </div>
+        <div class="file-input">
+          <label>📄 CV (PDF Only)</label>
+          <input type="file" id="i-cv" accept=".pdf">
+        </div>
+        <button type="submit" class="btn-main">Authorize &amp; Create Account ✅</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script src="../shared/utils.js"></script>
+<script>
+  // ── Guard ────────────────────────────────────────────
+  const currentAdmin = requireAdmin();
+  document.getElementById('logged-in-as').textContent = currentAdmin.username;
+
+  let teacherPhoto64 = '', instructorPhoto64 = '';
+
+  // File readers
+  document.getElementById('t-passport')?.addEventListener('change', e => readFileAsBase64(e.target, b => teacherPhoto64 = b));
+  document.getElementById('i-avatar')?.addEventListener('change',   e => readFileAsBase64(e.target, b => instructorPhoto64 = b));
+
+  // ── Tab switching ────────────────────────────────────
+  const tabMap = {
+    'tab-overview':   'btn-overview',
+    'tab-admins':     'btn-admins',
+    'tab-teacher':    'btn-teacher',
+    'tab-instructor': 'btn-instructor',
+  };
+
+  function showTab(id) {
+    Object.keys(tabMap).forEach(tabId => {
+      document.getElementById(tabId).classList.add('hidden');
+      document.getElementById(tabMap[tabId]).classList.remove('active');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    document.getElementById(tabMap[id]).classList.add('active');
+    if (id === 'tab-overview') loadUsers();
+    if (id === 'tab-admins')   loadAdminsList();
+  }
+
+  // ── Stats ────────────────────────────────────────────
+  function loadStats() {
+    document.getElementById('count-students').textContent    = getAllByRole('student').length;
+    document.getElementById('count-teachers').textContent    = getAllByRole('teacher').length;
+    document.getElementById('count-instructors').textContent = getAllByRole('instructor').length;
+    document.getElementById('count-admins').textContent      = getAdmins().length;
+  }
+
+  // ── Overview: all users table ────────────────────────
+  function loadUsers() {
+    const tbody = document.getElementById('users-tbody');
+    const all = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (['forum_messages','dg_admins'].includes(key)) continue;
+      const u = lsGet(key);
+      if (u && u.role) all.push(u);
+    }
+    if (!all.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--mid);padding:20px;">No users registered yet.</td></tr>';
+      return;
+    }
+    const roleIcon = { student:'🎓', teacher:'👩‍🏫', instructor:'💡' };
+    tbody.innerHTML = all.map(u => `
+      <tr>
+        <td>${escapeHtml(u.firstName || u.fullName || '')} ${escapeHtml(u.lastName || '')}</td>
+        <td><span class="role-badge ${u.role}" style="margin:0;">${roleIcon[u.role] || ''} ${u.role}</span></td>
+        <td style="font-size:0.8rem;">${escapeHtml(u.email)}</td>
+        <td><span class="id-badge">${escapeHtml(u.id || '')}</span></td>
+        <td><button class="btn-remove" onclick="deleteUser('${u.email}')">Delete</button></td>
+      </tr>`).join('');
+  }
+
+  function deleteUser(email) {
+    if (!confirm(`Permanently delete user: ${email}?`)) return;
+    localStorage.removeItem(email);
+    showToast('User deleted.', 'info');
+    loadStats();
+    loadUsers();
+  }
+
+  // ── Admins tab ───────────────────────────────────────
+  function loadAdminsList() {
+    const admins = getAdmins();
+    const list   = document.getElementById('admins-list');
+
+    if (!admins.length) {
+      list.innerHTML = '<p style="color:var(--mid);text-align:center;padding:12px 0;">No admins found.</p>';
+      return;
+    }
+
+    list.innerHTML = admins.map((a, i) => {
+      const isYou = a.username === currentAdmin.username;
+      const date  = a.createdAt ? new Date(a.createdAt).toLocaleDateString() : '—';
+      return `
+        <div class="admin-card">
+          <div style="font-size:1.6rem;">🔐</div>
+          <div class="admin-card-info">
+            <div class="admin-card-name">
+              ${escapeHtml(a.fullName || a.username)}
+              ${isYou ? '<span class="admin-you-badge">YOU</span>' : ''}
+            </div>
+            <div class="admin-card-meta">
+              @${escapeHtml(a.username)} · ${escapeHtml(a.email || '—')} · Created ${date}
+              ${a.createdBy !== 'setup' ? ` · Added by @${escapeHtml(a.createdBy)}` : ' · (First admin)'}
+            </div>
+          </div>
+          ${!isYou ? `<button class="btn-remove" onclick="removeAdmin('${a.username}')">Remove</button>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  function removeAdmin(username) {
+    const admins = getAdmins();
+    if (admins.length <= 1) {
+      showToast('Cannot remove the last admin account!', 'error');
+      return;
+    }
+    if (!confirm(`Remove admin @${username}? They will lose all access immediately.`)) return;
+    lsSet('dg_admins', admins.filter(a => a.username !== username));
+    showToast(`Admin @${username} removed.`, 'info');
+    loadStats();
+    loadAdminsList();
+  }
+
+  // ── Add new admin form ───────────────────────────────
+  document.getElementById('new-admin-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn  = e.submitter;
+    const username = document.getElementById('na-username').value.trim();
+    const pass     = document.getElementById('na-pass').value;
+    const confirm  = document.getElementById('na-pass-confirm').value;
+    const fullName = document.getElementById('na-fullname').value.trim();
+    const email    = document.getElementById('na-email').value.trim();
+
+    if (!/^[a-zA-Z0-9_]{4,}$/.test(username)) {
+      showToast('Username: letters, numbers, underscores, min 4 chars.', 'warning'); return;
+    }
+    if (pass.length < 8) { showToast('Password must be at least 8 characters.', 'warning'); return; }
+    if (pass !== confirm) { showToast('Passwords do not match.', 'error'); return; }
+
+    btn.disabled = true; btn.textContent = 'Creating…';
+
+    const ok = await createAdmin(username, pass, currentAdmin.username);
+    if (!ok) {
+      showToast('Username already taken. Choose a different one.', 'error');
+      btn.disabled = false; btn.textContent = '➕ Create Admin Account';
+      return;
+    }
+
+    // Store extra info
+    const admins = getAdmins();
+    const idx = admins.findIndex(a => a.username === username);
+    if (idx !== -1) { admins[idx].fullName = fullName; admins[idx].email = email; }
+    lsSet('dg_admins', admins);
+
+    showToast(`Admin @${username} created successfully! ✅`, 'success');
+    document.getElementById('new-admin-form').reset();
+    document.getElementById('na-strength-fill').style.width = '0%';
+    btn.disabled = false; btn.textContent = '➕ Create Admin Account';
+    loadStats();
+    loadAdminsList();
+  });
+
+  function validateNewUsername(input) {
+    const ok = /^[a-zA-Z0-9_]{4,}$/.test(input.value);
+    input.style.borderColor = input.value.length > 0 ? (ok ? 'var(--success)' : 'var(--danger)') : '';
+  }
+
+  function updateStrip(p) {
+    const score = [p.length >= 8, /[A-Z]/.test(p), /[0-9]/.test(p), /[^a-zA-Z0-9]/.test(p)].filter(Boolean).length;
+    const fill  = document.getElementById('na-strength-fill');
+    const bgs   = ['transparent','#EF4444','#F59E0B','#3B82F6','#22C55E'];
+    fill.style.width      = (score * 25) + '%';
+    fill.style.background = bgs[score];
+  }
+
+  // ── Register Teacher ─────────────────────────────────
+  document.getElementById('t-reg-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('t-email').value.trim().toLowerCase();
+    if (lsGet(email)) { showToast('An account with this email already exists.', 'warning'); return; }
+    lsSet(email, {
+      role:      'teacher',
+      firstName: document.getElementById('t-fname').value.trim(),
+      lastName:  document.getElementById('t-sname').value.trim(),
+      email,
+      pass:      document.getElementById('t-pass').value,
+      school:    document.getElementById('t-school').value.trim(),
+      subject:   document.getElementById('t-subject').value.trim(),
+      address:   document.getElementById('t-address').value.trim(),
+      photo:     teacherPhoto64,
+      id:        'TCH-' + Math.random().toString(36).substr(2, 5).toUpperCase()
+    });
+    showToast('Teacher registered successfully! ✅', 'success');
+    document.getElementById('t-reg-form').reset();
+    teacherPhoto64 = '';
+    loadStats();
+    showTab('tab-overview');
+  });
+
+  // ── Create Instructor ────────────────────────────────
+  document.getElementById('i-reg-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('i-email').value.trim().toLowerCase();
+    if (lsGet(email)) { showToast('An account with this email already exists.', 'warning'); return; }
+    lsSet(email, {
+      role:     'instructor',
+      fullName: document.getElementById('i-fullname').value.trim(),
+      email,
+      pass:     document.getElementById('i-pass').value,
+      phone:    document.getElementById('i-phone').value.trim(),
+      spec:     document.getElementById('i-spec').value.trim(),
+      linkedin: document.getElementById('i-linkedin').value.trim(),
+      photo:    instructorPhoto64,
+      id:       'INST-' + Math.floor(1000 + Math.random() * 9000)
+    });
+    showToast('Instructor account created! ✅', 'success');
+    document.getElementById('i-reg-form').reset();
+    instructorPhoto64 = '';
+    loadStats();
+    showTab('tab-overview');
+  });
+
+  // ── Logout ───────────────────────────────────────────
+  function doLogout() {
+    sessionStorage.removeItem('dg_admin_user');
+    window.location.href = '../index.html';
+  }
+
+  // ── Init ─────────────────────────────────────────────
+  loadStats();
+  loadUsers();
+</script>
+</body>
+</html>

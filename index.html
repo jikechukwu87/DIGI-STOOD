@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiStood — Learn Digital by Doing (Aligned with Nigerian Curriculum)</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <link rel="stylesheet" href="index.css">
+  <link rel="icon" href="images/DigiStood logo.jpeg">
+  <style>
+    /* ── Student section (hero) ── */
+    .student-section {
+      background: linear-gradient(135deg, var(--primary-light), #e8eaff);
+      border: 2px solid rgba(91,106,240,0.2);
+      border-radius: var(--radius-xl);
+      padding: 20px 16px 16px;
+      margin-bottom: 20px;
+    }
+    .student-section-label {
+      font-family: var(--font-head);
+      font-weight: 800; font-size: 0.8rem;
+      color: var(--primary); text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 12px;
+      text-align: center;
+    }
+    .student-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    /* ── Other portals ── */
+    .other-portals-label {
+      font-family: var(--font-head);
+      font-weight: 700; font-size: 0.78rem;
+      color: var(--mid); text-transform: uppercase;
+      letter-spacing: 0.07em; margin-bottom: 10px;
+      text-align: center;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    /* ── Portal card base ── */
+    .portal-card {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 8px; padding: 20px 12px;
+      background: var(--white); border: 2px solid var(--border);
+      border-radius: var(--radius-lg); cursor: pointer; text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .portal-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(91,106,240,0.15); text-decoration: none; }
+    .portal-card:active { transform: translateY(-1px); }
+    .portal-icon  { font-size: 2rem; line-height: 1; }
+    .portal-label { font-size: 0.88rem; font-weight: 800; color: var(--dark); font-family: var(--font-head); text-align: center; }
+    .portal-desc  { font-size: 0.72rem; color: var(--mid); text-align: center; }
+
+    /* Register card — green accent */
+    .portal-card--register {
+      background: var(--accent-light);
+      border-color: rgba(0,201,167,0.35);
+    }
+    .portal-card--register:hover {
+      background: #c8f7ee;
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(0,201,167,0.2);
+    }
+    .portal-card--register .portal-label { color: #00826b; }
+
+    /* Login card — primary accent */
+    .portal-card--login {
+      background: var(--primary-light);
+      border-color: rgba(91,106,240,0.3);
+    }
+    .portal-card--login:hover {
+      background: #dde0ff;
+      border-color: var(--primary);
+      box-shadow: 0 10px 28px rgba(91,106,240,0.2);
+    }
+    .portal-card--login .portal-label { color: var(--primary); }
+
+    /* Admin card */
+    .portal-card--admin {
+      background: #fffbf0;
+      border-color: rgba(255,180,0,0.35);
+    }
+    .portal-card--admin:hover {
+      background: var(--gold-light);
+      border-color: var(--gold);
+      box-shadow: 0 8px 24px rgba(255,180,0,0.2);
+    }
+    .portal-card--admin .portal-label { color: #92400E; }
+
+    @media(min-width: 600px) {
+      .portal-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    
+   
+
+
+    
+  </style>
+</head>
+<body>
+<div class="page-card">
+  <div class="brand-header">
+  <div class="brand-top">
+    <img src="images/DigiStood logo.jpeg" alt="DigitStood Logo">
+    <div class="brand-logo">DigiStood<span class="brand-dot"></span></div>
+  </div>
+  <p>Learn <strong style="color: #00826b; font-size: 1rem;">Digital Technology</strong> By Doing (Aligned with Nigerian Curriculum)</p>
+  <div class="curriculumguide">
+  <a href="Digitalsy App/curriculum.html">The Curriculum</a>
+  <a href="#">User-Guide</a>
+  </div>
+</div>
+ 
+
+  <!-- Student section — prominent, split into Login + Register -->
+  <div class="student-section">
+    <div class="student-section-label">🎓 Student</div>
+    <div class="student-btns">
+      <a href="student/register.html" class="portal-card portal-card--register">
+        <span class="portal-icon">✏️</span>
+        <span class="portal-label">New Student?</span>
+        <span class="portal-desc">Create your account</span>
+      </a>
+      <a href="student/login.html" class="portal-card portal-card--login">
+        <span class="portal-icon">🚀</span>
+        <span class="portal-label">Already Registered?</span>
+        <span class="portal-desc">Sign in here</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="other-portals-label">Other Portals</div>
+
+  <div class="portal-grid">
+    <a href="teacher/login.html" class="portal-card">
+      <span class="portal-icon">👩‍🏫</span>
+      <span class="portal-label">Teacher</span>
+      <span class="portal-desc">Manage your class</span>
+    </a>
+    <a href="instructor/login.html" class="portal-card">
+      <span class="portal-icon">💡</span>
+      <span class="portal-label">Instructor</span>
+      <span class="portal-desc">Grade &amp; mentor students</span>
+    </a>
+    <a href="guardian/login.html" class="portal-card">
+      <span class="portal-icon">👨‍👩‍👧</span>
+      <span class="portal-label">Guardian</span>
+      <span class="portal-desc">Track your ward's progress</span>
+    </a>
+    <a href="admin/login.html" class="portal-card portal-card--admin">
+      <span class="portal-icon">🔐</span>
+      <span class="portal-label">Admin</span>
+      <span class="portal-desc">Restricted access</span>
+    </a>
+  </div>
+</div>
+<script src="shared/utils.js"></script>
+<script>
+  document.querySelector('a[href="admin/login.html"]').addEventListener('click', function(e) {
+    if (!adminExists()) {
+      e.preventDefault();
+      window.location.href = 'admin/setup.html';
+    }
+  });
+</script>
+</body>
+</html>
